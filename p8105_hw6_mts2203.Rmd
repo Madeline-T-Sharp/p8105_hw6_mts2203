@@ -6,8 +6,11 @@ output: github_document
 ---
 
 ```{r setting_up, include = FALSE}
-# setting up tidyverse library
+# loading tidyverse library
 library(tidyverse)
+
+# loading the p8105 datasets
+library(p8105.datasets)
 
 # setting chunk options
 knitr::opts_chunk$set(
@@ -151,3 +154,38 @@ city_results_df |>
 ## Commenting on the Plot
 
 The plot shows the adjusted odds ratios (ORs) and 95% confidence intervals (CIs) for homicide resolution across 47 U.S. cities, comparing male victims to female victims while adjusting for victim age and race. Variation in adjusted odds ratios is evident across cities. This suggests that the relationship between victim sex and homicide resolution differs across locations. While some cities have estimated ORs either above or below 1, the CIs indicate substantial uncertainty in many of these estimates. Overall, there does not seem to be a consistent relationship between victim sex and the likelihood of homicide resolution across all cities.
+
+
+# Problem 2
+
+## Loading Data
+
+```{r loading_data, message = F}
+# loading the weather dataframe
+data("weather_df")
+```
+
+## Bootstrapping the Weather Regression
+
+```{r bootsrapping_weather_regression, message = F}
+# writing a function for fitting the regression and extracting estimates
+weather_bootstarp_df = function(df) {
+
+  # fitting linear regression with tmax as response; tmin and prcp as predictors
+  fit = lm(tmax ~ tmin + prcp, data = df)
+
+  # extracting regression coefficients
+  results = broom::tidy(fit)
+
+  # calculating the ratio of the two beta coefficients
+  beta_ratio = results |> 
+    filter(term %in% c("tmin", "prcp")) |> 
+    pull(estimate)
+
+  # returning the two quantities estimated from these data
+  tibble(
+    r_squared = broom::glance(fit)$r.squared,
+    beta_ratio = beta_ratio[1] / beta_ratio[2]
+  )
+}
+```
