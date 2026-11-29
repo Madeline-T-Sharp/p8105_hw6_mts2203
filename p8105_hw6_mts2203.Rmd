@@ -209,4 +209,13 @@ weather_bootstrap_df |>
   ggplot(aes(x = estimate)) + 
   geom_density() + 
   facet_wrap(~parameter, scales = "free")
+
+# calculating the 2.5th and 97.5th quantiles (CIs) for the two estimates 
+weather_bootstrap_df |> 
+  summarize(
+    r_squared_lower = quantile(r_squared, 0.025),
+    r_squared_upper = quantile(r_squared, 0.975),
+    beta_ratio_lower = quantile(beta_ratio, 0.025),
+    beta_ratio_upper = quantile(beta_ratio, 0.975)
+  )
 ```
