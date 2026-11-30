@@ -244,3 +244,37 @@ birthweight_df =
     mrace = factor(mrace)
   )
 ```
+
+## Proposing and Constructing a Multiple Linear Regression Analysis
+
+```{r proposing_lm_regression, message = F}
+# fitting a linear regression model for birthweight
+birthweight_fit = 
+  lm(bwt ~ babysex + bhead + blength + gaweeks + momage + ppbmi + smoken +
+       wtgain,
+     data = birthweight_df)
+
+# summarizing the regression results
+summary(birthweight_fit)
+
+# adding predicted values and residuals to the dataset
+birthweight_resid_df = 
+  birthweight_df |> 
+  modelr::add_predictions(birthweight_fit) |> 
+  modelr::add_residuals(birthweight_fit)
+
+# plotting residuals vs. fitted values
+birthweight_resid_df |> 
+  ggplot(aes(x = pred, y = resid)) + 
+  geom_point(alpha = .5) + 
+  geom_abline(intercept = 0, slope = 0, color = "red") +
+  labs(
+    title = "Residuals vs. Fitted Values",
+    x = "Fitted Values (grams)",
+    y = "Residuals (grams)"
+  )
+```
+
+## Describing the Modeling Process
+
+Here, I decided to use multiple linear regression analysis to examine the relationship between birthweight and several variables across baby and maternal characteristics. These predictors were chosen because they might influence birthweight via potential biological associations. These predictor variables included: `babysex` (baby’s sex (male = 1, female = 2)), `bhead` (baby’s head circumference at birth (centimeters)), `blength` (baby’s length at birth (centimeters)), `gaweeks` (gestational age in weeks), `momage` (mother’s age at delivery (years)), `ppbmi` (mother’s pre-pregnancy BMI), `smoken` (average number of cigarettes smoked per day during pregnancy), and `wtgain` (mother’s weight gain during pregnancy (pounds)). After fitting the model, I viewed a summary of the regression results, and created a residuals-versus-fitted plot to evaluate the model's fit and identify possible patterns, nonlinearity, or unequal variance in the residuals.
